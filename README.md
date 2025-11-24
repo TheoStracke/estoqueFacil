@@ -1,36 +1,49 @@
-# Sistema de estoque do mercado livre
+Sistema de Estoque - Mercado Livre
 
-Sistema simples de gerenciamento de estoque feito com Node.js, Express, SQLite e frontend em HTML + Tailwind CSS.
+Sistema simples de gerenciamento de estoque desenvolvido com Node.js,
+Express, SQLite e frontend em HTML + Tailwind CSS.
 
-## Funcionalidades
-- Cadastro de produtos
-- Entrada e saída de estoque
-- Relatórios rápidos (baixo estoque, valor total)
-- Exclusão de produtos
-- Histórico de produtos
+Funcionalidades
 
-## Como rodar
-1. Instale as dependências:
-   ```
-npm install
-   ```
-2. Inicie o servidor:
-   ```
-node server.js
-   ```
-3. Acesse o sistema pelo navegador em: [http://localhost:3000](http://localhost:3000)
+-   Cadastro de produtos
+-   Entrada e saída de estoque
+-   Relatórios rápidos (baixo estoque e valor total)
+-   Exclusão de produtos
+-   Histórico de movimentações dos produtos
+-   Geração de relatório em PDF
 
-## Requisitos
-- Node.js
+Como executar
 
-## Licença
+1.  Instale as dependências:
+
+        npm install
+
+2.  Inicie o servidor:
+
+        node server.js
+
+3.  Acesse o sistema no navegador: http://localhost:3000
+
+Tecnologias utilizadas
+
+-   Node.js
+-   Express
+-   SQLite
+-   HTML e JavaScript
+-   Tailwind CSS
+
+Requisitos
+
+-   Node.js instalado na máquina
+
+Licença
+
 MIT
 
+Onde foi usada ajuda de IA
 
-Onde eu usei ajuda de IA?
-- Para gerar esse readme (menos essa parte)
-- Achar uma biblioteca de ícones sem precisar instalar
-- Configuração do SQLite
-- Geração de relatório em PDF
-- Histórico do produto
-- 
+-   Criação deste README (exceto esta seção)
+-   Sugestão de biblioteca de ícones sem instalação
+-   Configuração do SQLite
+-   Geração de relatório em PDF
+-   Implementação do histórico de produto
