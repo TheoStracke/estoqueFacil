@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O melhor sistema de estoque</title>
+    
+    <!-- Trazendo o Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Trazendo a Phosphor Icons via CDN (Biblioteca de icones) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* Ajuste fino pra centralizar o icone com o texto do botao */
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px; /* Espacinho entre o icone e o texto */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal" 
+          style="background-image: url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); 
+             background-size: cover; 
+             background-attachment: fixed; 
+             background-position: center;">
+
+    <!-- Uma camada escura bem leve por cima da imagem pro texto nao sumir se o fundo for claro -->
+    <div class="min-h-screen bg-black bg-opacity-50 pb-10">
+
+    <div class="container mx-auto p-4">
+
+            <!-- Logo Mercado Livre -->
+        <div class="flex justify-center mt-8 mb-8">
+                <img src="https://www.mobills.com.br/blog/wp-content/uploads/2022/09/logo-mercado-livre.png" 
+                     class="bg-gray-50 h-200 drop-shadow-2xl hover:scale-200 transition-transform duration-300">
+            </div>
+
+            <!-- Titulo (Diminui um pouco o topo pra caber a logo) -->
+            <h1 class="text-3xl font-bold text-center text-white mb-8 border-b-4 border-yellow-400 pb-4 drop-shadow-md">
+                Gerenciamento de Estoque do Mercado Livre
+            </h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Formulario de Cadastro -->
+            <div class="bg-yellow-500 p-6  print:hidden">
+                <h3 class="text-xl font-bold mb-4 text-gray-700 flex items-center gap-2">
+                    <i class="ph ph-plus-circle "></i> Cadastrar Novo Produto
+                </h3>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Nome do Produto:</label>
+                    <input type="text" id="novoNome" placeholder="Ex: Cadeira Gamer" 
+                        class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                </div>
+                
+                <div class="flex gap-4 mb-4">
+                    <div class="w-1/2">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Qtd. Inicial:</label>
+                        <input type="number" id="novoQtd" value="0"
+                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                    <div class="w-1/2">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Valor Unit. (R$):</label>
+                        <input type="number" id="novoValor" step="0.01" placeholder="0.00"
+                            class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                </div>
+                
+                <button onclick="salvarProduto()" 
+                    class="w-full   bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition duration-300 btn-icon">
+                    <i class="ph ph-plus-circle text-xl"></i> SALVAR PRODUTO
+                </button>
+            </div>
+
+            <!-- Area de Relatorios -->
+            <div class="bg-yellow-500 p-6  print:hidden">
+                <h3 class="text-xl font-bold mb-4 text-gray-700 flex items-center gap-2">
+                    <i class="ph ph-chart-bar "></i> Relatórios
+                </h3>
+                <p class="text-gray-600 mb-4 text-sm">Use os botões para filtrar a tabela abaixo e depois imprima.</p>
+                
+                <div class="flex flex-col gap-3">
+                    <button onclick="relatorioBaixoEstoque()" 
+                        class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded transition duration-300 btn-icon">
+                        <i class="ph ph-list-dashes text-xl"></i> VER BAIXO ESTOQUE (Menos que 5 itens)
+                    </button>
+                    <button onclick="verValorTotal()" 
+                        class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition duration-300 btn-icon">
+                        <i class="ph ph-currency-dollar text-xl"></i> VER VALOR TOTAL ($)
+                    </button>
+                    <button onclick="window.print()" 
+                        class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-300 btn-icon">
+                        <i class="ph ph-printer text-xl"></i> IMPRIMIR PDF
+                    </button>
+                    <button></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista e Acoes -->
+        <div class="bg-yellow-500 p-6 mt-6 print:shadow-none print:border-none print:p-0 print:mt-0">
+            <div class="flex justify-between items-center mb-4 print:hidden">
+                <h3 class="text-xl font-bold text-gray-700 flex items-center gap-2">
+                    <i class="ph ph-list-dashes text-green-600"></i> Lista de Produtos
+                </h3>
+                <button onclick="carregarLista()" 
+                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-1 px-3 rounded text-sm transition duration-300 btn-icon">
+                    <i class="ph ph-arrows-clockwise text-lg"></i> ATUALIZAR
+                </button>
+            </div>
+            
+            <!-- Tabela -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white border border-gray-300">
+                    <thead class="bg-gray-200 text-gray-700 uppercase text-sm leading-normal">
+                        <tr>
+                            <th class="py-3 px-6 text-center border-r border-gray-300">ID</th>
+                            <th class="py-3 px-6 text-left border-r border-gray-300">Nome</th>
+                            <th class="py-3 px-6 text-center border-r border-gray-300">Qtd</th>
+                            <th class="py-3 px-6 text-center border-r border-gray-300">Valor</th>
+                            <th class="py-3 px-6 text-center border-r border-gray-300 print:hidden">Movimentar</th>
+                            <th class="py-3 px-6 text-center border-r border-gray-300 print:hidden">Histórico</th>
+                            <th class="py-3 px-6 text-center print:hidden">Apagar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela" class="text-gray-600 text-sm font-light">
+                        <!-- Vai preencher com JS aqui -->
+                    </tbody>
+                </table>
+            </div>
+        
+        </div>
+
+    </div>
+
+    <div id="modalHistorico" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center print:hidden" style="z-index: 999;">
+        <div class="bg-white rounded-lg shadow-lg w-11/12 md:w-1/2 p-6 relative">
+            <!-- Botao fechar no canto -->
+            <button onclick="fecharHistorico()" class="absolute top-4 right-4 text-gray-500 hover:text-red-600">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+            
+            <h3 class="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">
+                <i class="ph ph-clock-counter-clockwise"></i> Histórico de Movimentações
+            </h3>
+            
+            <!-- Onde a lista vai aparecer -->
+            <div id="conteudoHistorico" class="max-h-64 overflow-y-auto">
+                <p class="text-gray-500">Carregando...</p>
+            </div>
+
+            <div class="mt-4 text-right">
+                <button onclick="fecharHistorico()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        window.onload = function() {
+            console.log('Pagina carregou');
+            carregarLista();
+        }
+
+        function carregarLista() {
+            console.log('Buscando dados no back...');
+            fetch(API_URL + '/listar-produtos')
+                .then(response => response.json())
+                .then(json => {
+                    console.log('Dados recebidos:', json);
+                    montarTabela(json.data);
+                })
+                .catch(err => {
+                    console.log('Erro ao buscar: ' + err);
+                    alert('Erro ao conectar no servidor.');
+                });
+        }
+
+        // --- FUNCOES DE RELATORIO ---
+        function relatorioBaixoEstoque() {
+            fetch(API_URL + '/relatorio/baixo-estoque')
+                .then(res => res.json())
+                .then(json => {
+                    alert('Filtrando por baixo estoque...');
+                    montarTabela(json.data);
+                });
+        }
+
+        function verValorTotal() {
+            fetch(API_URL + '/relatorio/total-valor')
+                .then(res => res.json())
+                .then(json => {
+                    let valorFormatado = json.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    alert('TOTAL DO ESTOQUE: ' + valorFormatado);
+                });
+        }
+
+        // --- FUNCAO NOVA: HISTORICO ---
+        function verHistorico(id) {
+            console.log('Abrindo historico do produto ' + id);
+            let divConteudo = document.getElementById('conteudoHistorico');
+            let divModal = document.getElementById('modalHistorico');
+            
+            divConteudo.innerHTML = '<p>Buscando dados...</p>';
+            divModal.classList.remove('hidden'); // Mostra o modal
+
+            fetch(API_URL + '/historico/' + id)
+                .then(res => res.json())
+                .then(json => {
+                    let lista = json.data;
+                    if (lista.length == 0) {
+                        divConteudo.innerHTML = '<p class="text-center text-gray-500 py-4">Nenhuma movimentação registrada ainda.</p>';
+                        return;
+                    }
+
+                    let html = '<ul class="space-y-2">';
+                    for(let i=0; i < lista.length; i++) {
+                        let item = lista[i];
+                        // Formata data bem simples
+                        let dataFormatada = new Date(item.data).toLocaleString();
+                        
+                        // Cores dependendo se é entrada ou saida
+                        let cor = item.tipo == 'entrada' ? 'text-green-600' : 'text-red-600';
+                        let icone = item.tipo == 'entrada' ? 'ph-arrow-up' : 'ph-arrow-down';
+                        let texto = item.tipo == 'entrada' ? 'Entrada' : 'Saída';
+
+                        html += `
+                            <li class="border-b pb-2 flex justify-between items-center">
+                                <div>
+                                    <span class="${cor} font-bold uppercase text-sm flex items-center gap-1">
+                                        <i class="ph ${icone}"></i> ${texto}
+                                    </span>
+                                    <span class="text-xs text-gray-500">${dataFormatada}</span>
+                                </div>
+                                <div class="font-bold text-lg ${cor}">
+                                    ${item.tipo == 'entrada' ? '+' : '-'}${item.quantidade}
+                                </div>
+                            </li>
+                        `;
+                    }
+                    html += '</ul>';
+                    divConteudo.innerHTML = html;
+                })
+                .catch(err => {
+                    divConteudo.innerHTML = '<p class="text-red-500">Erro ao carregar histórico.</p>';
+                });
+        }
+
+        function fecharHistorico() {
+            document.getElementById('modalHistorico').classList.add('hidden');
+        }
+
+        function montarTabela(lista) {
+            let tbody = document.getElementById('corpoTabela');
+            tbody.innerHTML = ''; 
+
+            if (lista.length == 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-3 px-6 text-center font-bold text-gray-500">Nenhum produto.</td></tr>';
+                return;
+            }
+
+            for (let i = 0; i < lista.length; i++) {
+                let p = lista[i];
+                
+                let linha = '<tr class="border-b border-gray-300 hover:bg-gray-100 even:bg-gray-50 transition duration-150">';
+                linha += '<td class="py-3 px-6 text-center border-r border-gray-200">' + p.id + '</td>';
+                linha += '<td class="py-3 px-6 text-left border-r border-gray-200 font-bold text-gray-800">' + p.nome_produto + '</td>';
+                
+                if (p.qtd_estoque <= 0) {
+                    linha += '<td class="py-3 px-6 text-center border-r border-gray-200 text-red-600 font-extrabold bg-red-100">' + p.qtd_estoque + ' (ZERADO)</td>';
+                } else if (p.qtd_estoque < 5) {
+                    linha += '<td class="py-3 px-6 text-center border-r border-gray-200 text-yellow-700 font-bold bg-yellow-50">' + p.qtd_estoque + ' (BAIXO)</td>';
+                } else {
+                    linha += '<td class="py-3 px-6 text-center border-r border-gray-200 text-green-700 font-bold">' + p.qtd_estoque + '</td>';
+                }
+                
+                let valorUnitFormatado = p.valor_unitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                linha += '<td class="py-3 px-6 text-center border-r border-gray-200">' + valorUnitFormatado + '</td>';
+                
+                // BOTOES DE MOVIMENTACAO
+                linha += '<td class="py-3 px-6 text-center border-r border-gray-200 print:hidden">';
+                linha += '<div class="flex item-center justify-center gap-2">';
+                linha += '<button class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-2 rounded text-xs flex items-center gap-1" onclick="mudarEstoque('+p.id+', \'entrada\')"><i class="ph ph-plus-circle"></i></button>';
+                linha += '<button class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-1 px-2 rounded text-xs flex items-center gap-1" onclick="mudarEstoque('+p.id+', \'saida\')"><i class="ph ph-minus-circle"></i></button>';
+                linha += '</div>';
+                linha += '</td>';
+
+                // BOTAO NOVO: HISTORICO
+                linha += '<td class="py-3 px-6 text-center border-r border-gray-200 print:hidden">';
+                linha += '<button class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-1 px-3 rounded text-xs flex items-center gap-1 mx-auto" onclick="verHistorico('+p.id+')"><i class="ph ph-clock-counter-clockwise text-lg"></i></button>';
+                linha += '</td>';
+
+                // BOTAO EXCLUIR
+                linha += '<td class="py-3 px-6 text-center print:hidden">';
+                linha += '<button class="bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded text-xs flex items-center gap-1 mx-auto" onclick="deletar('+p.id+')"><i class="ph ph-trash text-lg"></i></button>';
+                linha += '</td>';
+                linha += '</tr>';
+
+                tbody.innerHTML += linha;
+            }
+        }
+
+        function salvarProduto() {
+            let nome = document.getElementById('novoNome').value;
+            let qtd = document.getElementById('novoQtd').value;
+            let valor = document.getElementById('novoValor').value;
+
+            if (nome == "") { alert('Nome obrigatorio!'); return; }
+
+            fetch(API_URL + '/criar-produto', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome: nome, quantidade: qtd, valor: valor })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert('Salvo!');
+                document.getElementById('novoNome').value = "";
+                document.getElementById('novoQtd').value = "0";
+                document.getElementById('novoValor').value = "";
+                carregarLista(); 
+            })
+            .catch(err => alert('Erro ao salvar.'));
+        }
+
+        function mudarEstoque(id, tipo) {
+            let textoTipo = (tipo == 'entrada' ? 'ADICIONAR' : 'REMOVER');
+            let qtd = prompt("Quantas unidades " + textoTipo + "?");
+            
+            if (qtd == null || qtd == "" || qtd == 0) return;
+
+            let rota = (tipo == 'entrada') ? '/entrada' : '/saida';
+            
+            fetch(API_URL + rota, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: id, qtd: qtd })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert('Atualizado!');
+                carregarLista();
+            })
+            .catch(e => alert('Erro ao atualizar.'));
+        }
+
+        function deletar(id) {
+            if (confirm('Apagar mesmo?')) {
+                fetch(API_URL + '/deletar/' + id, { method: 'DELETE' })
+                .then(() => {
+                    alert('Apagado.');
+                    carregarLista();
+                });
+            }
+        }
+    </script>
+</body>
+</html>
